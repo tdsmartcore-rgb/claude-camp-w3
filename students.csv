@@ -1,0 +1,44 @@
+# create_data.py（只需运行一次来生成 CSV）
+import pandas as pd
+
+data = {
+    "姓名": [
+        "张三", "李四", "王五", "赵六", "陈七",
+        "Maria", "John", "Emma", "Carlos", "Yuki",
+        "김민준", "Ana", "David", "Sophie", "Arjun",
+        "林小燕", "Michael", "Fatima"
+    ],
+    "邮箱": [
+        "zhang@example.com", "li@example.com", "wang@example.com",
+        "zhao@example.com", "chen@example.com", "maria@example.com",
+        "john@example.com", "emma@example.com", "carlos@example.com",
+        "yuki@example.com", "kim@example.com", "ana@example.com",
+        "david@example.com", "sophie@example.com", "arjun@example.com",
+        "lin@example.com", "michael@example.com", "fatima@example.com"
+    ],
+    "加入日期": [
+        "2024-01-10", "2024-01-15", "2024-02-01", "2024-02-14",
+        "2024-02-20", "2024-03-01", "2024-03-05", "2024-03-10",
+        "2024-03-15", "2024-03-20", "2024-04-01", "2024-04-05",
+        "2024-04-10", "2024-04-15", "2024-04-20", "2024-05-01",
+        "2024-05-10", "2024-05-15"
+    ],
+    "国家": [
+        "中国", "中国", "中国", "中国", "中国",
+        "美国", "美国", "美国", "墨西哥", "日本",
+        "韩国", "巴西", "英国", "法国", "印度",
+        "中国", "加拿大", "埃及"
+    ],
+    "对赌状态": [
+        "完成", "未完成", "完成", "完成", "未完成",
+        "完成", "完成", "未完成", "完成", "完成",
+        "未完成", "完成", "完成", "未完成", "完成",
+        "完成", "未完成", "完成"
+    ]
+}
+
+df = pd.DataFrame(data)
+df.to_csv("students.csv", index=False, encoding="utf-8-sig")
+# utf-8-sig 是为了让 Excel 打开中文不乱码
+print("✅ students.csv 已创建！")
+print(df)
