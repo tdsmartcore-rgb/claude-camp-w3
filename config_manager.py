@@ -42,6 +42,46 @@ def display_config(config):
         print(f"  {i}. {label:<10} : {value}")
     print("================================\n")
 
+
+def validate_value(key, value):
+
+    if key == "theme":
+        allowed = ["light", "dark", "system"]
+        if value not in allowed:
+            print(f"  ❌ theme must be one of: {allowed}")
+            return False
+        return True
+
+    elif key == "language":
+        allowed = ["en", "zh-CN", "fr", "de"]
+        if value not in allowed:
+            print(f"  ❌ language must be one of: {allowed}")
+            return False
+        return True
+
+    elif key == "font_size":
+        
+        if not value.isdigit():
+            print("  ❌ font_size must be an integer.")
+            return False
+        
+        size = int(value)
+        if not (8 <= size <= 32):
+            print("  ❌ font_size must be between 8 and 32.")
+            return False
+        return True
+
+    else:
+        print(f"  ❌ Unknown key: '{key}'")
+        return False
+
+
 if __name__ == "__main__":
     data = load_config("config.json")
     display_config(data)
+
+    print(validate_value("theme", "dark"))      # True
+    print(validate_value("theme", "pink"))      # False
+    print(validate_value("font_size", "16"))    # True
+    print(validate_value("font_size", "99"))    # False
+    print(validate_value("font_size", "abc"))   # False
