@@ -27,6 +27,21 @@ def load_config(file_path):
 
     return config
 
+
+def display_config(config):
+    
+    labels = {
+        "theme": "Theme",
+        "language": "Language",
+        "font_size": "Font Size"
+    }
+
+    print("\n========== current configuration ==========")
+    for i, (key, value) in enumerate(config.items(), start=1):
+        label = labels.get(key, key)   
+        print(f"  {i}. {label:<10} : {value}")
+    print("================================\n")
+
 if __name__ == "__main__":
-    data = load_config('config.json')
-    print(data)
+    data = load_config("config.json")
+    display_config(data)
