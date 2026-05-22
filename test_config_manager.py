@@ -5,12 +5,12 @@ from config_manager import load_config, save_config, display_config, validate_va
 
 
 # ─────────────────────────────────────────
-# Fixtures（测试前的准备工作）
+# Fixtures（pre-test setup）
 # ─────────────────────────────────────────
 
 @pytest.fixture
 def temp_config_file(tmp_path):
-    """创建一个临时的 config.json 文件，测试结束后自动删除"""
+    """creat a temporary config.json file, automatically deleted after testing"""
     config_file = tmp_path / "config.json"
     config_data = {
         "theme": "light",
@@ -22,7 +22,7 @@ def temp_config_file(tmp_path):
 
 @pytest.fixture
 def sample_config():
-    """返回一个标准的配置字典"""
+    """return a standard configuration dictionary for testing"""
     return {
         "theme": "light",
         "language": "en",
@@ -31,17 +31,17 @@ def sample_config():
 
 
 # ─────────────────────────────────────────
-# 测试 save_config()
+# test save_config()
 # ─────────────────────────────────────────
 
 def test_save_config_creates_file(tmp_path, sample_config):
-    """测试 save_config 是否能正确创建文件"""
+    """test save_config creates the file correctly"""
     file_path = str(tmp_path / "config.json")
     save_config(file_path, sample_config)
     assert os.path.exists(file_path)
 
 def test_save_config_correct_content(tmp_path, sample_config):
-    """测试 save_config 写入的内容是否正确"""
+    """test save_config writes the correct content"""
     file_path = str(tmp_path / "config.json")
     save_config(file_path, sample_config)
 
@@ -52,30 +52,30 @@ def test_save_config_correct_content(tmp_path, sample_config):
 
 
 # ─────────────────────────────────────────
-# 测试 load_config()
+# test load_config()
 # ─────────────────────────────────────────
 
 def test_load_config_normal(temp_config_file, sample_config):
-    """测试正常读取配置文件"""
+    """test normal loading of config file"""
     config = load_config(temp_config_file)
     assert config == sample_config
 
 def test_load_config_file_not_exist(tmp_path):
-    """测试文件不存在时，自动创建默认配置"""
+    """test when file does not exist, automatically create default configuration"""
     file_path = str(tmp_path / "nonexistent.json")
     config = load_config(file_path)
 
-    # 应该返回默认配置
+    # should return default configuration
     assert "theme" in config
     assert "language" in config
     assert "font_size" in config
-    # 默认文件应该被创建
+    # default file should be created
     assert os.path.exists(file_path)
 
 def test_load_config_empty_file(tmp_path):
-    """测试文件为空时，自动重置为默认配置"""
+    """test when file is empty, automatically reset to default configuration"""
     file_path = str(tmp_path / "config.json")
-    # 创建一个空文件
+    # create an empty file
     open(file_path, "w").close()
 
     config = load_config(file_path)
@@ -84,13 +84,13 @@ def test_load_config_empty_file(tmp_path):
 
 
 # ─────────────────────────────────────────
-# 测试 display_config()
+# test display_config()
 # ─────────────────────────────────────────
 
 def test_display_config_output(sample_config, capsys):
-    """测试 display_config 是否输出了正确内容"""
+    """test display_config outputs the correct content"""
     display_config(sample_config)
-    captured = capsys.readouterr()  # 捕获 print 的输出
+    captured = capsys.readouterr()  
 
     assert "Theme" in captured.out
     assert "Language" in captured.out
@@ -100,7 +100,7 @@ def test_display_config_output(sample_config, capsys):
 
 
 # ─────────────────────────────────────────
-# 测试 validate_value()
+# test validate_value()
 # ─────────────────────────────────────────
 
 class TestValidateTheme:
@@ -133,10 +133,10 @@ class TestValidateFontSize:
         assert validate_value("font_size", "16") == True
 
     def test_font_size_min_boundary(self):
-        assert validate_value("font_size", "8") == True    # 边界值
+        assert validate_value("font_size", "8") == True    
 
     def test_font_size_max_boundary(self):
-        assert validate_value("font_size", "32") == True   # 边界值
+        assert validate_value("font_size", "32") == True   
 
     def test_font_size_too_small(self):
         assert validate_value("font_size", "7") == False
@@ -157,12 +157,12 @@ class TestValidateUnknownKey:
 
 
 # ─────────────────────────────────────────
-# 测试 modify_config()
+# test modify_config()
 # ─────────────────────────────────────────
 
 def test_modify_config_valid(temp_config_file, sample_config, monkeypatch):
-    """测试合法修改"""
-    # monkeypatch 模拟用户输入，依次输入 "theme" 和 "dark"
+    """test valid modification"""
+    
     inputs = iter(["theme", "dark"])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
@@ -170,26 +170,26 @@ def test_modify_config_valid(temp_config_file, sample_config, monkeypatch):
     assert updated["theme"] == "dark"
 
 def test_modify_config_invalid_key(temp_config_file, sample_config, monkeypatch):
-    """测试非法 key，配置不变"""
+    """test invalid key, configuration remains unchanged"""
     inputs = iter(["color", "red"])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
-
+    
     updated = modify_config(temp_config_file, sample_config)
-    assert updated == sample_config     # 配置应该不变
+    assert updated == sample_config     
 
 def test_modify_config_invalid_value(temp_config_file, sample_config, monkeypatch):
-    """测试非法 value，配置不变"""
+    """test invalid value, configuration remains unchanged"""
     inputs = iter(["font_size", "999"])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
     updated = modify_config(temp_config_file, sample_config)
-    assert updated["font_size"] == 14   # 应该保持原值
+    assert updated["font_size"] == 14   
 
 def test_modify_config_font_size_saved_as_int(temp_config_file, sample_config, monkeypatch):
-    """测试 font_size 修改后是否以整数保存"""
+    """test font_size modification is saved as an integer"""
     inputs = iter(["font_size", "20"])
     monkeypatch.setattr("builtins.input", lambda _: next(inputs))
 
     updated = modify_config(temp_config_file, sample_config)
     assert updated["font_size"] == 20
-    assert isinstance(updated["font_size"], int)    # 必须是整数，不能是字符串
+    assert isinstance(updated["font_size"], int)    
